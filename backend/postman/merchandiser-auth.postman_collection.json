@@ -1,0 +1,213 @@
+{
+  "info": {
+    "name": "Merchandiser Operations Auth API",
+    "description": "Shared authentication API for web and mobile clients. Provisioning endpoints require a Super Admin bearer token.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:4000" },
+    { "key": "usernameOrEmail", "value": "" },
+    { "key": "employeeId", "value": "OWNER-001" },
+    { "key": "email", "value": "owner@example.com" },
+    { "key": "initialPassword", "value": "replace-with-a-unique-password" },
+    {
+      "key": "initializationProof",
+      "value": "",
+      "description": "Required for Initial Super Admin. Set this to the exact JWT_ACCESS_SECRET from backend/.env (not the account password), or use the HMAC proof command in backend/README.md. Blank by default; the request will fail until set."
+    },
+    { "key": "password", "value": "" },
+    { "key": "accessToken", "value": "" },
+    { "key": "refreshToken", "value": "" },
+    { "key": "userId", "value": "" },
+    { "key": "sessionId", "value": "" },
+    { "key": "brandId", "value": "" },
+    { "key": "roleSlug", "value": "warehouse_manager" },
+    { "key": "permissionId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+    },
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Initial Super Admin",
+          "description": "One-time bootstrap. Set the initializationProof collection variable to JWT_ACCESS_SECRET or its HMAC-derived proof before sending.",
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": [
+              "const body = pm.response.json().user;",
+              "if (body?.id) pm.collectionVariables.set('userId', body.id);"
+            ] }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-initialization-proof", "value": "{{initializationProof}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"fullName\": \"System Owner\",\n  \"employeeId\": \"{{employeeId}}\",\n  \"email\": \"{{email}}\",\n  \"mobileNumber\": \"+15551234567\",\n  \"password\": \"{{initialPassword}}\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/api/auth/initial-superadmin"
+          }
+        },
+        {
+          "name": "Login",
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": [
+              "const body = pm.response.json().data;",
+              "if (body.accessToken) pm.collectionVariables.set('accessToken', body.accessToken);",
+              "if (body.refreshToken) pm.collectionVariables.set('refreshToken', body.refreshToken);",
+              "if (body.user?.id) pm.collectionVariables.set('userId', body.user.id);"
+            ] }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"identifier\": \"{{employeeId}}\",\n  \"password\": \"{{initialPassword}}\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Refresh",
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": [
+              "const body = pm.response.json().data;",
+              "if (body.accessToken) pm.collectionVariables.set('accessToken', body.accessToken);",
+              "if (body.refreshToken) pm.collectionVariables.set('refreshToken', body.refreshToken);"
+            ] }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/api/auth/refresh"
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/auth/logout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Profile and Sessions",
+      "item": [
+        {
+          "name": "Get profile",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/api/v1/profile" }
+        },
+        {
+          "name": "Update profile",
+          "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"fullName\": \"Updated Name\",\n  \"mobileNumber\": \"+1-555-0100\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/v1/profile" }
+        },
+        {
+          "name": "Change password",
+          "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"currentPassword\": \"current-password\",\n  \"newPassword\": \"new-unique-password\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/v1/profile/password" }
+        },
+        {
+          "name": "List sessions",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/api/v1/profile/sessions" }
+        },
+        {
+          "name": "Revoke session",
+          "request": { "method": "DELETE", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/api/v1/profile/sessions/{{sessionId}}" }
+        }
+      ]
+    },
+    {
+      "name": "Access Checks",
+      "item": [
+        {
+          "name": "Check division access",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/api/v1/access/divisions/GT" }
+        },
+        {
+          "name": "Check brand access",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/api/v1/access/brands/{{brandId}}" }
+        }
+      ]
+    },
+    {
+      "name": "System Provisioning (Super Admin only)",
+      "item": [
+        {
+          "name": "List users",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/api/v1/provisioning/users?page=1&limit=25&role=merchandiser&division=GT" }
+        },
+        {
+          "name": "Create merchandiser",
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": [
+              "const body = pm.response.json().data;",
+              "if (body?.id) pm.collectionVariables.set('userId', body.id);"
+            ] }
+          }],
+          "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"fullName\": \"Morgan Lee\",\n  \"username\": \"morgan.lee\",\n  \"email\": \"morgan@example.com\",\n  \"mobileNumber\": \"+1-555-0100\",\n  \"password\": \"use-a-unique-password\",\n  \"role\": \"merchandiser\",\n  \"assignedDivisions\": [\"GT\"],\n  \"assignedBrandIds\": [],\n  \"assignedRoute\": null\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/v1/provisioning/users" }
+        },
+        {
+          "name": "Get user",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/api/v1/provisioning/users/{{userId}}" }
+        },
+        {
+          "name": "Update user",
+          "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"fullName\": \"Morgan Lee Updated\",\n  \"assignedDivisions\": [\"GT\"],\n  \"isActive\": true\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/v1/provisioning/users/{{userId}}" }
+        },
+        {
+          "name": "Reset user password",
+          "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"password\": \"another-unique-password\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/v1/provisioning/users/{{userId}}/password-reset" }
+        },
+        {
+          "name": "Get roles",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/api/v1/provisioning/roles" }
+        },
+        {
+          "name": "Create role",
+          "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"slug\": \"warehouse_manager\",\n  \"name\": \"Warehouse Manager\",\n  \"description\": \"Warehouse operations role.\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/v1/provisioning/roles" }
+        },
+        {
+          "name": "Update role",
+          "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Warehouse Operations Manager\",\n  \"description\": \"Manages warehouse operations.\",\n  \"isActive\": true\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/v1/provisioning/roles/{{roleSlug}}" }
+        },
+        {
+          "name": "Delete role",
+          "request": { "method": "DELETE", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/api/v1/provisioning/roles/{{roleSlug}}" }
+        },
+        {
+          "name": "Update role permissions",
+          "request": { "method": "PUT", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"permissionIds\": [\"{{permissionId}}\"]\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/v1/provisioning/roles/{{roleSlug}}/permissions" }
+        },
+        {
+          "name": "Get permissions",
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": [
+              "const permissions = pm.response.json().data || [];",
+              "if (permissions.length) pm.collectionVariables.set('permissionId', permissions[0].id);"
+            ] }
+          }],
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/api/v1/provisioning/permissions" }
+        },
+        {
+          "name": "Create permission",
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": [
+              "const permission = pm.response.json().data;",
+              "if (permission?.id) pm.collectionVariables.set('permissionId', permission.id);"
+            ] }
+          }],
+          "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"slug\": \"inventory:read\",\n  \"description\": \"Read inventory records.\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/v1/provisioning/permissions" }
+        }
+      ]
+    }
+  ]
+}
