@@ -1,0 +1,2 @@
+import RoleOverview from '../../../pages/dashboard/RoleOverview.jsx';
+export default function MerchandiserHome() { return <RoleOverview heading="Field workspace" description="A clear view of your account, assignments, and field-work permissions." />; }

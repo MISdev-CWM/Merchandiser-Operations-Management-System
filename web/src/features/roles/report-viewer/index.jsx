@@ -1,0 +1,2 @@
+import RoleOverview from '../../../pages/dashboard/RoleOverview.jsx';
+export default function ReportViewerHome() { return <RoleOverview heading="Reports workspace" description="Your reporting access is scoped to the divisions assigned to your account." />; }
