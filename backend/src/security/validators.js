@@ -124,6 +124,24 @@ export const createPermissionSchema = z.object({
   }).strict(),
 });
 
+export const createBrandSchema = z.object({
+  body: z.object({
+    name: z.string().trim().min(2).max(120),
+    code: z.string().trim().toUpperCase().regex(/^[A-Z0-9][A-Z0-9_-]{1,39}$/),
+    description: z.string().trim().max(240).default(''),
+  }).strict(),
+});
+
+export const updateBrandSchema = z.object({
+  params: z.object({ brandId: objectId }),
+  body: z.object({
+    name: z.string().trim().min(2).max(120).optional(),
+    code: z.string().trim().toUpperCase().regex(/^[A-Z0-9][A-Z0-9_-]{1,39}$/).optional(),
+    description: z.string().trim().max(240).optional(),
+    isActive: z.boolean().optional(),
+  }).strict().refine((value) => Object.keys(value).length > 0, 'At least one field is required.'),
+});
+
 export const sessionIdSchema = z.object({ params: z.object({ sessionId: objectId }) });
 
 export const divisionAccessSchema = z.object({
