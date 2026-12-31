@@ -3,6 +3,7 @@ import { AppShell } from './components/layout/AppShell.jsx';
 import { useAuth } from './context/AuthContext.jsx';
 import LoginPage from './pages/auth/LoginPage.jsx';
 import UserManagementPage from './pages/users/UserManagementPage.jsx';
+import BrandManagementPage from './pages/brands/BrandManagementPage.jsx';
 import AccessManagementPage from './pages/access/AccessManagementPage.jsx';
 import ProfilePage from './pages/profile/ProfilePage.jsx';
 // import SessionsPage from './pages/sessions/SessionsPage.jsx';
@@ -41,6 +42,7 @@ export default function App() {
         <Route path="home/report-viewer" element={<RoleGate allowed={['report_viewer']}><ReportViewerHome /></RoleGate>} />
         <Route path="home/merchandiser" element={<RoleGate allowed={['merchandiser']}><MerchandiserHome /></RoleGate>} />
         <Route path="users" element={<RoleGate allowed={['super_admin']}><UserManagementPage /></RoleGate>} />
+        <Route path="brands" element={<RoleGate allowed={['super_admin']}><BrandManagementPage /></RoleGate>} />
         <Route path="access" element={<RoleGate allowed={['super_admin']}><AccessManagementPage /></RoleGate>} />
         <Route path="profile" element={<ProfilePage />} />
         {/* <Route path="sessions" element={<SessionsPage />} /> */}

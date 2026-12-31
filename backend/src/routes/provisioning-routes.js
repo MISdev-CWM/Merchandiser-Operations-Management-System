@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { createBrand, listBrands, updateBrand } from '../controllers/brand-controller.js';
 import {
   createPermission,
   createRole,
@@ -18,6 +19,7 @@ import { requireSuperAdmin } from '../middleware/authorize.js';
 import { validate } from '../middleware/validate.js';
 import {
   createPermissionSchema,
+  createBrandSchema,
   createRoleSchema,
   createUserSchema,
   listUsersSchema,
@@ -25,6 +27,7 @@ import {
   roleParamsSchema,
   rolePermissionsSchema,
   updateRoleSchema,
+  updateBrandSchema,
   updateUserSchema,
   userIdSchema,
 } from '../security/validators.js';
@@ -45,5 +48,8 @@ router.delete('/roles/:roleSlug', validate(roleParamsSchema), asyncHandler(delet
 router.put('/roles/:roleSlug/permissions', validate(rolePermissionsSchema), asyncHandler(updateRolePermissions));
 router.get('/permissions', asyncHandler(listPermissions));
 router.post('/permissions', validate(createPermissionSchema), asyncHandler(createPermission));
+router.get('/brands', asyncHandler(listBrands));
+router.post('/brands', validate(createBrandSchema), asyncHandler(createBrand));
+router.patch('/brands/:brandId', validate(updateBrandSchema), asyncHandler(updateBrand));
 
 export default router;
