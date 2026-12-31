@@ -2,6 +2,7 @@ import app from './app.js';
 import { connectDatabase } from './config/database.js';
 import { env } from './config/env.js';
 import mongoose from 'mongoose';
+import './models/Customer.js';
 import { ensureRoleDefinitions } from './services/auth-service.js';
 
 await connectDatabase();
