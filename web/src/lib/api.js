@@ -28,8 +28,11 @@ export async function apiRequest(path, { token, method = 'GET', body, headers = 
   if (response.status === 204) return null;
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) {
+    const validationDetails = Array.isArray(payload?.error?.details)
+      ? payload.error.details.map(({ path, message }) => `${path}: ${message}`).join(' ')
+      : '';
     throw new ApiError(
-      payload?.error?.message || 'Something went wrong. Please try again.',
+      [payload?.error?.message || 'Something went wrong. Please try again.', validationDetails].filter(Boolean).join(' '),
       response.status,
       payload?.error?.code,
     );

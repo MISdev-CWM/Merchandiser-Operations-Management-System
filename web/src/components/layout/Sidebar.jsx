@@ -2,6 +2,7 @@ import { NavLink } from "react-router-dom";
 import {
   Activity,
   BadgeCheck,
+  Building2,
   CircleUserRound,
   LayoutDashboard,
   LogOut,
@@ -28,6 +29,7 @@ export function Sidebar({ open, onNavigate }) {
     ...(role === "super_admin"
       ? [
           { to: "/users", label: "User accounts", icon: UsersRound },
+          { to: "/brands", label: "Brands", icon: Building2 },
           { to: "/access", label: "Access control", icon: ShieldCheck },
         ]
       : []),
