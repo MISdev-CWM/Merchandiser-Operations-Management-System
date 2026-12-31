@@ -6,6 +6,7 @@ import { env } from './config/env.js';
 import { errorHandler, notFound } from './middleware/error-handler.js';
 import accessRoutes from './routes/access-routes.js';
 import authRoutes from './routes/auth-routes.js';
+import customerRoutes from './routes/customer-routes.js';
 import profileRoutes from './routes/profile-routes.js';
 import provisioningRoutes from './routes/provisioning-routes.js';
 
@@ -36,6 +37,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/profile', profileRoutes);
 app.use('/api/v1/access', accessRoutes);
+app.use('/api/v1/customers', customerRoutes);
 app.use('/api/v1/provisioning', provisioningRoutes);
 
 app.use(notFound);

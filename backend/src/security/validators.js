@@ -124,6 +124,44 @@ export const createPermissionSchema = z.object({
   }).strict(),
 });
 
+const contactNumber = z.string().trim().max(30).regex(/^\+?(?:[\s()-]*\d){7,15}[\s()-]*$/, 'Must be a valid phone number.');
+const optionalContactNumber = z.union([z.string().trim().length(0), contactNumber]);
+const referenceCode = z.string().trim().min(1).max(60);
+
+export const createCustomerSchema = z.object({
+  body: z.object({
+    name: z.string().trim().min(1).max(200),
+    address: z.string().trim().min(1).max(500),
+    phoneNumber: optionalContactNumber.default(''),
+    mobileNumber: contactNumber,
+    routeId: referenceCode,
+    categoryId: referenceCode,
+    classId: referenceCode,
+    latitude: z.number().min(-90).max(90).default(0),
+    longitude: z.number().min(-180).max(180).default(0),
+  }).strict(),
+});
+
+// No defaults here: a field left out of an edit must keep its saved value.
+export const updateCustomerSchema = z.object({
+  params: z.object({ customerId: z.string().trim().min(1).max(60) }),
+  body: z.object({
+    name: z.string().trim().min(1).max(200).optional(),
+    address: z.string().trim().min(1).max(500).optional(),
+    phoneNumber: optionalContactNumber.optional(),
+    mobileNumber: contactNumber.optional(),
+    routeId: referenceCode.optional(),
+    categoryId: referenceCode.optional(),
+    classId: referenceCode.optional(),
+    latitude: z.number().min(-90).max(90).optional(),
+    longitude: z.number().min(-180).max(180).optional(),
+  }).strict().refine((value) => Object.keys(value).length > 0, 'At least one field is required.'),
+});
+
+export const customerIdSchema = z.object({
+  params: z.object({ customerId: z.string().trim().min(1).max(60) }),
+});
+
 export const sessionIdSchema = z.object({ params: z.object({ sessionId: objectId }) });
 
 export const divisionAccessSchema = z.object({
