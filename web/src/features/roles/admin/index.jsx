@@ -1,0 +1,2 @@
+import RoleOverview from '../../../pages/dashboard/RoleOverview.jsx';
+export default function AdminHome() { return <RoleOverview heading="Operations overview" description="Your assigned divisions and available operational access, all in one place." />; }
