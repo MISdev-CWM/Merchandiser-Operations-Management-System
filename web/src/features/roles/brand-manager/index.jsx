@@ -1,0 +1,2 @@
+import RoleOverview from '../../../pages/dashboard/RoleOverview.jsx';
+export default function BrandManagerHome() { return <RoleOverview heading="Brand workspace" description="Review the access and brand scope assigned to your account." />; }

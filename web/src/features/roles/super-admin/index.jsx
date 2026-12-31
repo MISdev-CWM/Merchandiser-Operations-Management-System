@@ -1,0 +1,2 @@
+import RoleOverview from '../../../pages/dashboard/RoleOverview.jsx';
+export default function SuperAdminHome() { return <RoleOverview heading="System overview" description="Manage access and keep your organization’s workspace in order." />; }
