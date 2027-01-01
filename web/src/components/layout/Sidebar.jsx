@@ -34,9 +34,9 @@ export function Sidebar({ open, onNavigate }) {
         ]
       : []),
     { to: "/profile", label: "My profile", icon: CircleUserRound },
-    ...(permissions.includes("sessions:read")
-      ? [{ to: "/sessions", label: "Sessions", icon: Activity }]
-      : []),
+    // ...(permissions.includes("sessions:read")
+    //   ? [{ to: "/sessions", label: "Sessions", icon: Activity }]
+    //   : []),
   ];
   return (
     <>
